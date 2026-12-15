@@ -19,8 +19,8 @@ This masterclass presents the **industry gold-standard real-world examples** for
 | **Type 2** | Full Version History | Customer Relocation across Tax/Shipping Jurisdictions | Historical orders must forever link to the address valid at order time |
 | **Type 3** | Previous Value Column | Sales Representative Territory Realignment | Side-by-side comparison of quota performance (Current vs Previous) |
 | **Type 4** | Mini-Dimension | Rapidly Changing Credit Score Bands & Risk Tiers | Prevents 10M-customer dimensions from exploding into 120M rows/year |
-| **Type 5** | Outrigger ($4 + 1$) | Customer Profile with Current Risk Tier Outrigger | Fact links to historical profile; dimension links to current profile |
-| **Type 6** | Hybrid ($1 + 2 + 3$) | Corporate Sales District Restructuring | Allows restating all historical sales under today's new territories |
+| **Type 5** | Outrigger (4 + 1) | Customer Profile with Current Risk Tier Outrigger | Fact links to historical profile; dimension links to current profile |
+| **Type 6** | Hybrid (1 + 2 + 3) | Corporate Sales District Restructuring | Allows restating all historical sales under today's new territories |
 | **Type 7** | Dual Dimension | High-Volume Retail Mart with Dual Surrogate Keys in Facts | High-speed current rollup without temporal joins, preserving tax audit |
 
 ---
@@ -396,13 +396,13 @@ CREATE OR REPLACE TABLE sandbox.bronze.fact_loans (
 
 ---
 
-## 6. SCD Type 5: Mini-Dimension + Type 1 Outrigger ($4 + 1$)
+## 6. SCD Type 5: Mini-Dimension + Type 1 Outrigger (4 + 1)
 
 ### Concept & Gold Standard Example
 In standard Type 4, querying a customer's **current** profile requires joining through the fact table or scanning the latest transaction.
 
 * **Gold Standard Example:** **Customer Risk Profile with Outrigger BI Slicing**.
-  **SCD Type 5** ($4 + 1 = 5$) embeds a **Type 1 foreign key** directly inside the base customer table: `current_profile_sk`.
+  **SCD Type 5** (4 + 1 = 5) embeds a **Type 1 foreign key** directly inside the base customer table: `current_profile_sk`.
   - Facts capture `profile_sk` valid at loan origination (historical audit).
   - Direct BI queries on `dim_customer_type5` join `current_profile_sk` to `dim_credit_profile` for instantaneous slicing without scanning billions of fact rows.
 
@@ -442,10 +442,10 @@ GROUP BY p.risk_tier;
 
 ---
 
-## 7. SCD Type 6: Hybrid ($1 + 2 + 3$)
+## 7. SCD Type 6: Hybrid (1 + 2 + 3)
 
 ### Concept & Gold Standard Example
-**SCD Type 6** combines all three foundational patterns ($1 + 2 + 3 = 6$):
+**SCD Type 6** combines all three foundational patterns (1 + 2 + 3 = 6):
 - **Type 2**: When a territory changes, a new row is inserted with `effective_start_date` and `effective_end_date`.
 - **Type 3**: The row records `previous_district`.
 - **Type 1**: The new `current_district` is overwritten **across all historical rows** for that representative.
