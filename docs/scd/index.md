@@ -9,10 +9,15 @@ SCDs define *how much history* your warehouse keeps when that happens.
 Lessons are outlined; content lands as videos are recorded.
 :::
 
+## Masterclass & Deep Dive
+
+🚀 **Start here:** **[SCD Masterclass · All Types (0–7)](/docs/scd/scd-masterclass)** — A comprehensive architectural guide and practical reference covering every SCD type (0, 1, 2, 3, 4, 5, 6, and 7) with industry scenarios, Delta Lake schemas, PySpark implementations, and decision trees.
+
 ## Lessons
 
 | # | Lesson | What it covers |
 |---|--------|----------------|
+| ★ | [SCD Masterclass](/docs/scd/scd-masterclass) | Complete architectural guide to all SCD Types (0 through 7) |
 | 1 | [Type 0 — Fixed](/docs/scd/scd-type-0) | Attributes that never change |
 | 2 | [Type 1 — Overwrite](/docs/scd/scd-type-1) | Latest value wins, no history |
 | 3 | [Type 2 — Full History](/docs/scd/scd-type-2) | One row per change — the workhorse |

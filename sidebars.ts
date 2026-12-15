@@ -57,11 +57,13 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
-      label: '02 · SCD',      link: {
+      label: '02 · SCD',
+      link: {
         type: 'doc',
         id: 'scd/index',
       },
       items: [
+        'scd/scd-masterclass',
         {
           type: 'category',
           label: 'Types',
