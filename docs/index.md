@@ -44,11 +44,12 @@ Every way data can enter the lakehouse.
 How warehouses track change over time.
 
 1. [SCD Overview](/docs/scd)
-2. [Type 0 — Fixed](/docs/scd/scd-type-0)
-3. [Type 1 — Overwrite](/docs/scd/scd-type-1)
-4. [Type 2 — Full History](/docs/scd/scd-type-2)
-5. [Type 3 — Previous Value](/docs/scd/scd-type-3)
-6. [Early-Arriving Facts](/docs/scd/early-arriving-facts)
+2. [SCD Masterclass · All Types (0–7)](/docs/scd/scd-masterclass)
+3. [Type 0 — Fixed](/docs/scd/scd-type-0)
+4. [Type 1 — Overwrite](/docs/scd/scd-type-1)
+5. [Type 2 — Full History](/docs/scd/scd-type-2)
+6. [Type 3 — Previous Value](/docs/scd/scd-type-3)
+7. [Early-Arriving Facts](/docs/scd/early-arriving-facts)
 
 ### Coming later
 
