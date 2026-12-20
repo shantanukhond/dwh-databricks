@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="dwh-databricks" version="22.1.0" type="device">
+  <diagram id="paths" name="All paths">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1320" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;How a question moves&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 13px&quot; color=&quot;#5C6573&quot;&gt;Each column is one way in. Read down a column, then follow the arrows across. Every path ends when an agent writes SQL.&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontColor=#1C2434;" vertex="1" parent="1">
+          <mxGeometry x="40" y="12" width="1400" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="credit" value="© 2026 Shantanu Khond · Fulztech" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=12;fontColor=#5C6573;" vertex="1" parent="1">
+          <mxGeometry x="980" y="1272" width="780" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c1" value="&lt;b&gt;Genie One&lt;/b&gt;&lt;br&gt;Chat, documents, iOS and Android, Slack&lt;br&gt;Slack can open Genie One, or one pinned Genie Agent. A pin uses Agent mode." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6EADC;strokeColor=#E06A32;strokeWidth=2;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="84" width="520" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;Your app&lt;/b&gt;&lt;br&gt;A product you build on top of these agents&lt;br&gt;It calls HTTP. It does not connect as an MCP client." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="84" width="540" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;Claude &amp;amp; Cursor&lt;/b&gt;&lt;br&gt;External MCP clients, including Claude Desktop&lt;br&gt;They do not call the REST conversation API themselves." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="84" width="580" height="112" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="k1" value="&lt;b&gt;No connector&lt;/b&gt;&lt;br&gt;The client and the route are the same product.&lt;br&gt;Nothing sits between the Genie One chat and the Genie One route." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6EADC;strokeColor=#E06A32;strokeWidth=2;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="236" width="520" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="k2" value="&lt;b&gt;REST APIs&lt;/b&gt;&lt;br&gt;Genie One API (Beta), or the Agent mode API.&lt;br&gt;Both stream with server-sent events. Chat mode is a third, older call and does not use subagents." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E06A32;strokeWidth=2;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="236" width="540" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="k3" value="&lt;b&gt;MCP&lt;/b&gt;&lt;br&gt;Genie One MCP (GA), or one agent's MCP (Public Preview).&lt;br&gt;Point the client at one endpoint. Do not use the deprecated /api/2.0/mcp/genie endpoint." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E06A32;strokeWidth=2;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="236" width="580" height="108" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r1" value="&lt;b&gt;Genie One&lt;/b&gt;&lt;br&gt;Searches the available Genie Agents for one relevant agent.&lt;br&gt;If none matches, it searches data assets.&lt;br&gt;It reads Unity Ontology on its own. A curated agent is not required." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E2D4D;strokeColor=#1E2D4D;fontColor=#FFFFFF;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="384" width="520" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="&lt;b&gt;Genie One API · Beta&lt;/b&gt;&lt;br&gt;POST /api/2.0/genie/one/responses&lt;br&gt;SSE. Grounds the answer in Unity Ontology.&lt;br&gt;Preview must be enabled." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="384" width="260" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="&lt;b&gt;Agent mode API&lt;/b&gt;&lt;br&gt;POST /{agent_id}&lt;br&gt;SSE, under the Genie v1 API.&lt;br&gt;Chat mode does not run subagents." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="880" y="384" width="260" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="&lt;b&gt;Genie One MCP · GA&lt;/b&gt;&lt;br&gt;system.ai.genie_one_mcp&lt;br&gt;Through Unity Gateway.&lt;br&gt;Tools include genie_ask and the ontology tools.&lt;br&gt;Gateway guardrails and policies apply." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="384" width="280" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="&lt;b&gt;Agent MCP · Public Preview&lt;/b&gt;&lt;br&gt;/api/2.0/mcp/genie/{agent_id}&lt;br&gt;One agent. Up to 50 tables, views, or metric views.&lt;br&gt;Bypasses Unity Gateway, so no Gateway trace, grants, or guardrails.&lt;br&gt;Instructions on the agent do the refusing." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="384" width="280" height="148" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ontology" value="&lt;b&gt;Ontology&lt;/b&gt;&lt;br&gt;Shared. Modeled knowledge is more authoritative.&lt;br&gt;&lt;br&gt;Modeled: metric views, domains, pages, certification, curated agents.&lt;br&gt;&lt;br&gt;Learned: dashboards, SQL (including dbt), Genie Agents, BI tools. A snippet is visible only when Unity Catalog allows the source." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E06A32;strokeColor=#C45A28;fontColor=#FFFFFF;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="250" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="&lt;b&gt;Data assets&lt;/b&gt;&lt;br&gt;The fallback when no agent matches.&lt;br&gt;&lt;br&gt;Tables, views, and metric views Genie One can reach.&lt;br&gt;&lt;br&gt;Genie One can answer here with no curated agent." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6EADC;strokeColor=#E06A32;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="310" y="660" width="250" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="parent" value="&lt;b&gt;Parent agent · Beta&lt;/b&gt;&lt;br&gt;Configure, Data, Add, Genie Agent.&lt;br&gt;&lt;br&gt;Up to 50 subagents, 5 levels, and 20 subagent runs per question.&lt;br&gt;It chooses from the title, the description, and Guidance.&lt;br&gt;Agent mode only, including Flash.&lt;br&gt;It cannot query a subagent's tables. A join across domains has to live on one agent that holds both tables." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="880" y="640" width="260" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="domain" value="&lt;b&gt;Domain agents&lt;/b&gt;&lt;br&gt;Each one queries only the sources attached to it.&lt;br&gt;&lt;br&gt;Marketing &amp;amp; growth — acquisition and campaigns. Spend, sessions, conversion.&lt;br&gt;Finance &amp;amp; revenue — money in and money recognized. Bookings, payments, revenue.&lt;br&gt;Customer experience — after the sale. Support, reviews, resolution time.&lt;br&gt;Supply &amp;amp; operations — whether the business can deliver. Inventory, fulfillment, capacity." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E2D4D;strokeColor=#1E2D4D;fontColor=#FFFFFF;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="620" width="580" height="240" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="sql" value="&lt;b&gt;The agent writes SQL&lt;/b&gt;&lt;br&gt;The SQL comes back with the result, and an editor can open it.&lt;br&gt;It is written from that agent's instructions and examples (example SQL, filters, measures, fields, and joins) and from the ontology.&lt;br&gt;Instructions and examples stay on the agent. They do not change Unity Catalog metadata." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E2D4D;strokeColor=#1E2D4D;fontColor=#FFFFFF;fontSize=13;arcSize=8;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="1720" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="trace" value="&lt;b&gt;Genie One trace · Beta&lt;/b&gt;&lt;br&gt;OpenTelemetry spans in the Unity Gateway unified trace table.&lt;br&gt;Filter service_name = 'Genie One'.&lt;br&gt;Records the prompt, the response, the cited assets, the tools, and the duration.&lt;br&gt;A conversation held directly on a Genie Agent is not in this table." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1090" width="840" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="bench" value="&lt;b&gt;Benchmarks&lt;/b&gt;&lt;br&gt;Questions you keep on each agent, with the result you expect.&lt;br&gt;Up to 500 per agent.&lt;br&gt;They belong to that agent. They are not shared through the ontology, and they are not the Genie One trace." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="920" y="1090" width="840" height="150" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c1" target="k1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c2" target="k2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c3" target="k3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="k1" target="r1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.24;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="k2" target="r2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.76;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="k2" target="r3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.24;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="k3" target="r4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.76;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="k3" target="r5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="calls Genie One" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0;exitY=0.5;entryX=1;entryY=0.35;" edge="1" parent="1" source="r2" target="r1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="calls Genie One" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="r4" target="r1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1320" y="570"/>
+              <mxPoint x="300" y="570"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.35;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="r3" target="parent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="or one agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=1;exitY=0.3;entryX=0;entryY=0.28;" edge="1" parent="1" source="r3" target="domain">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1160" y="428"/>
+              <mxPoint x="1160" y="687"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="one agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.5;exitY=1;entryX=0.76;entryY=0;" edge="1" parent="1" source="r5" target="domain">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="subagents" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=1;exitY=0.55;entryX=0;entryY=0.55;" edge="1" parent="1" source="parent" target="domain">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" value="finds one" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.92;exitY=1;entryX=0;entryY=0.12;" edge="1" parent="1" source="r1" target="domain">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="518" y="590"/>
+              <mxPoint x="1160" y="590"/>
+              <mxPoint x="1160" y="649"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="r1" target="ontology">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e17" value="if none matches" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.7;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="r1" target="data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e18" value="definitions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.5;exitY=1;entryX=0.1;entryY=0;" edge="1" parent="1" source="ontology" target="sql">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.26;entryY=0;" edge="1" parent="1" source="data" target="sql">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.72;entryY=0;" edge="1" parent="1" source="domain" target="sql">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sql" target="trace">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sql" target="bench">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="architecture" name="Architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1620" pageHeight="1480" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="atitle" value="&lt;b&gt;From a question to governed data&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 13px&quot; color=&quot;#5C6573&quot;&gt;Unity Catalog governs the ontology, the warehouse, and who can see a learned snippet. It is not a table inside Data.&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=22;fontColor=#1C2434;" vertex="1" parent="1">
+          <mxGeometry x="36" y="8" width="1400" height="48" as="geometry"/>
+        </mxCell>
+        <mxCell id="acredit" value="© 2026 Shantanu Khond · Fulztech" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=12;fontColor=#5C6573;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1436" width="740" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="catalog" value="" style="rounded=1;dashed=1;dashPattern=8 6;fillColor=none;strokeColor=#C4B5A6;strokeWidth=2;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="20" y="774" width="1570" height="640" as="geometry"/>
+        </mxCell>
+        <mxCell id="catalogLabel" value="UNITY CATALOG" style="text;html=1;strokeColor=none;fillColor=#F7F4EF;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#1C2434;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="762" width="160" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rail" value="&lt;b&gt;Genie One&lt;/b&gt;&lt;br&gt;&lt;br&gt;Chat&lt;br&gt;Documents&lt;br&gt;iOS and Android&lt;br&gt;Slack&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#E06A32&quot;&gt;&lt;b&gt;One product&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Finds one agent, or searches data assets." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E06A32;strokeWidth=2;fontColor=#1C2434;fontSize=13;arcSize=8;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="36" y="64" width="210" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="directDom" value="&lt;b&gt;DIRECT&lt;/b&gt;&lt;br&gt;Domain agents&lt;br&gt;Chat searches for one relevant agent." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6EADC;strokeColor=#E06A32;fontColor=#E06A32;fontSize=12;arcSize=12;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="36" y="620" width="210" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="directOnt" value="&lt;b&gt;DIRECT&lt;/b&gt;&lt;br&gt;Ontology&lt;br&gt;Genie One reads it automatically." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6EADC;strokeColor=#E06A32;fontColor=#E06A32;fontSize=12;arcSize=12;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="36" y="860" width="210" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="expBand" value="EXPERIENCE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEAE3;strokeColor=none;fontColor=#E06A32;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="64" width="1300" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="yourApp" value="&lt;b&gt;Your app&lt;/b&gt;&lt;br&gt;A product you build on top of these agents.&lt;br&gt;Connects over HTTP, not MCP." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="290" y="82" width="500" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="claude" value="&lt;b&gt;Claude &amp;amp; Cursor&lt;/b&gt;&lt;br&gt;External MCP clients.&lt;br&gt;They connect through MCP, aimed at Genie One or at one domain agent." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="810" y="82" width="500" height="112" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="conBand" value="CONNECTORS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7F4EF;strokeColor=#D4C9BB;strokeWidth=2;fontColor=#E06A32;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="230" width="1300" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="rest" value="&lt;b&gt;REST APIs&lt;/b&gt;&lt;br&gt;Genie One API (Beta): POST /api/2.0/genie/one/responses&lt;br&gt;Agent mode: POST /{agent_id}&lt;br&gt;Both use SSE. Your app can call Genie One, a parent, or one domain agent." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="290" y="250" width="500" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="mcp" value="&lt;b&gt;MCP&lt;/b&gt;&lt;br&gt;Genie One MCP (GA) through Unity Gateway. Guardrails apply.&lt;br&gt;Agent MCP (Public Preview) points at one agent and bypasses the Gateway.&lt;br&gt;Claude and Cursor use one of these, not the REST API." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="810" y="250" width="500" height="120" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="routeBand" value="ROUTING" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEAE3;strokeColor=none;fontColor=#E06A32;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="408" width="1300" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="parentCard" value="&lt;b&gt;Parent agent · Beta&lt;/b&gt;&lt;br&gt;A Genie Agent with other agents attached as subagents. Agent mode only, including Flash.&lt;br&gt;Up to 50 subagents, 5 levels, 20 subagent runs per question. It chooses from title, description, and Guidance.&lt;br&gt;Instructions · Subagents. It cannot read a subagent's tables." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="290" y="428" width="980" height="130" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="domBand" value="DOMAIN AGENTS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E2D4D;strokeColor=none;fontColor=#F0B59A;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="596" width="1300" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;Marketing &amp;amp; growth&lt;/b&gt;&lt;br&gt;Acquisition, campaigns, engagement&lt;br&gt;Spend, sessions, conversion" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#26385C;strokeColor=none;fontColor=#FFFFFF;fontSize=12;arcSize=10;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="290" y="628" width="230" height="116" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="&lt;b&gt;Finance &amp;amp; revenue&lt;/b&gt;&lt;br&gt;Money in and money recognized&lt;br&gt;Bookings, payments, revenue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#26385C;strokeColor=none;fontColor=#FFFFFF;fontSize=12;arcSize=10;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="534" y="628" width="230" height="116" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="&lt;b&gt;Customer experience&lt;/b&gt;&lt;br&gt;What happens after the sale&lt;br&gt;Support, reviews, resolution time" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#26385C;strokeColor=none;fontColor=#FFFFFF;fontSize=12;arcSize=10;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="778" y="628" width="230" height="116" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4" value="&lt;b&gt;Supply &amp;amp; operations&lt;/b&gt;&lt;br&gt;Whether the business can deliver&lt;br&gt;Inventory, fulfillment, capacity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#26385C;strokeColor=none;fontColor=#FFFFFF;fontSize=12;arcSize=10;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="1022" y="628" width="230" height="116" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ctxBand" value="AGENT CONTEXT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFEAE3;strokeColor=none;fontColor=#E06A32;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="796" width="1300" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="ontCard" value="&lt;b&gt;Genie ontology&lt;/b&gt;&lt;br&gt;Shared. Modeled knowledge is more authoritative.&lt;br&gt;&lt;br&gt;MODELED — metric views, domains, pages, certification, curated agents.&lt;br&gt;&lt;br&gt;LEARNED — dashboards, SQL (including dbt), Genie Agents, and BI tools.&lt;br&gt;A learned snippet is shown only when Unity Catalog allows the source asset." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E06A32;strokeColor=#C45A28;fontColor=#FFFFFF;fontSize=12;arcSize=8;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="290" y="820" width="520" height="192" as="geometry"/>
+        </mxCell>
+        <mxCell id="indCard" value="&lt;b&gt;Independent Genie&lt;/b&gt;&lt;br&gt;Configured on each Genie. This does not change Unity Catalog metadata.&lt;br&gt;&lt;br&gt;Instructions — who it is, which questions to refuse, which words map to columns.&lt;br&gt;Tables — attached tables, views, and metric views only.&lt;br&gt;SQL functions — Unity Catalog functions it may call.&lt;br&gt;Examples — example SQL, filters, measures, fields, and joins." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=12;arcSize=8;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="830" y="820" width="520" height="192" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="dataBand" value="DATA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F6EADC;strokeColor=none;fontColor=#E06A32;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1056" width="1534" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="tables" value="&lt;b&gt;Tables&lt;/b&gt;&lt;br&gt;Curated gold tables.&lt;br&gt;An agent queries a table only when it is attached." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="56" y="1078" width="400" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="views" value="&lt;b&gt;Views&lt;/b&gt;&lt;br&gt;Reporting views and metric views.&lt;br&gt;Metric views are also modeled knowledge in the ontology." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="476" y="1078" width="400" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="model" value="&lt;b&gt;Data model&lt;/b&gt;&lt;br&gt;Facts, dimensions, and marts.&lt;br&gt;The warehouse shape. Unity Catalog governs it. It is not stored here as a catalog object." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=10;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="896" y="1078" width="420" height="104" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="obsBand" value="OBSERVABILITY" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E2D4D;strokeColor=none;fontColor=#F0B59A;fontSize=11;fontStyle=1;align=right;verticalAlign=middle;spacingRight=14;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="36" y="1226" width="1534" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="traces" value="&lt;b&gt;Traces and benchmarks&lt;/b&gt;&lt;br&gt;Genie One traces are OpenTelemetry spans in the unified trace table. Filter service_name = 'Genie One'.&lt;br&gt;The span keeps the prompt, the response, the cited assets, the tools, and the duration.&lt;br&gt;A conversation held on a Genie Agent is not in that trace. Benchmarks are separate: up to 500 questions on each agent, with the result you expect." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFCF8;strokeColor=#E4D9CC;fontColor=#1C2434;fontSize=13;arcSize=8;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="56" y="1248" width="1240" height="136" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ae1" value="Direct" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=1;exitY=0.5;entryX=0;entryY=0.45;" edge="1" parent="1" source="directDom" target="domBand">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae2" value="Direct" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="directOnt" target="ontCard">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="yourApp" target="rest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="claude" target="mcp">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae5" value="Genie One, a parent, or one agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=0.5;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="rest" target="parentCard">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae6" value="Genie One, or one domain agent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E06A32;strokeWidth=2;endArrow=block;endFill=1;fontSize=11;fontColor=#1C2434;labelBackgroundColor=#F7F4EF;exitX=1;exitY=0.5;entryX=0.96;entryY=0;" edge="1" parent="1" source="mcp" target="domBand">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1520" y="310"/>
+              <mxPoint x="1520" y="580"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

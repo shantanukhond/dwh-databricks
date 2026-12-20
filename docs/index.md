@@ -51,6 +51,14 @@ How warehouses track change over time.
 6. [Type 3 — Previous Value](/docs/scd/scd-type-3)
 7. [Early-Arriving Facts](/docs/scd/early-arriving-facts)
 
+### 03 — Genie
+
+Ask the warehouse a question in plain language.
+
+1. [Genie](/docs/genie)
+2. [Ontology](/docs/genie/ontology)
+3. [Designing Domain Agents](/docs/genie/designing-domain-agents)
+
 ### Coming later
 
 Medallion architecture · Data modeling · Performance tuning · Orchestration

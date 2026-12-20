@@ -1,0 +1,27 @@
+.frame {
+  margin: 1rem 0 1.5rem;
+  border-radius: 1rem;
+  background: #f7f4ef;
+  overflow: auto;
+}
+
+.status {
+  margin: 0;
+  padding: 1.25rem 1rem;
+  color: #5c6573;
+  font-size: 0.9rem;
+}
+
+.host {
+  width: 100%;
+  min-height: 12rem;
+}
+
+.host :global(.mxgraph) {
+  max-width: 100%;
+}
+
+.host :global(svg) {
+  max-width: 100%;
+  height: auto;
+}

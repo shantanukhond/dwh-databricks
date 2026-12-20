@@ -5,7 +5,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Welcome',
-      collapsed: false,
+      collapsed: true,
       items: [
         'index',
         'getting-started',
@@ -14,7 +14,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: '01 · Data Loading',
-      collapsed: false,
+      collapsed: true,
       link: {
         type: 'doc',
         id: 'data-loading/index',
@@ -23,7 +23,7 @@ const sidebars: SidebarsConfig = {
         {
           type: 'category',
           label: 'Core Patterns',
-          collapsed: false,
+          collapsed: true,
           items: [
             'data-loading/batch-loading',
             'data-loading/auto-loader',
@@ -36,6 +36,7 @@ const sidebars: SidebarsConfig = {
         {
           type: 'category',
           label: 'Extended Sources',
+          collapsed: true,
           items: [
             'data-loading/message-queues',
             'data-loading/change-data-feed',
@@ -49,6 +50,7 @@ const sidebars: SidebarsConfig = {
         {
           type: 'category',
           label: 'Reference',
+          collapsed: true,
           items: [
             'data-loading/datasets',
           ],
@@ -58,6 +60,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: '02 · SCD',
+      collapsed: true,
       link: {
         type: 'doc',
         id: 'scd/index',
@@ -67,7 +70,8 @@ const sidebars: SidebarsConfig = {
         {
           type: 'category',
           label: 'Types',
-          collapsed: false,
+          className: 'sidebar-label-plain',
+          collapsed: true,
           items: [
             'scd/scd-type-0',
             'scd/scd-type-1',
@@ -78,10 +82,25 @@ const sidebars: SidebarsConfig = {
         {
           type: 'category',
           label: 'Advanced',
+          className: 'sidebar-label-plain',
+          collapsed: true,
           items: [
             'scd/early-arriving-facts',
           ],
         },
+      ],
+    },
+    {
+      type: 'category',
+      label: '03 · Genie',
+      collapsed: true,
+      link: {
+        type: 'doc',
+        id: 'genie/index',
+      },
+      items: [
+        'genie/ontology',
+        'genie/designing-domain-agents',
       ],
     },
   ],

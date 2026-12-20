@@ -70,7 +70,7 @@
   font-weight: 700;
 }
 
-.theme-doc-sidebar-item-category-level-2 > .menu__list-item-collapsible > .menu__link {
+.theme-doc-sidebar-item-category-level-2:not(.sidebar-label-plain) > .menu__list-item-collapsible > .menu__link {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 0.68rem;

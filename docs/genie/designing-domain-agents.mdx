@@ -1,0 +1,74 @@
+---
+title: Designing Domain Agents
+sidebar_label: Designing Domain Agents
+description: Split Genie into domain agents that share one semantic layer and one route from a question to governed data.
+---
+
+import DomainArchitecture from '@site/src/components/DomainArchitecture';
+import DrawioDiagram from '@site/src/components/DrawioDiagram';
+
+One Genie space that can see every table will answer a revenue question with a marketing definition. Split the work by domain. People ask from a client: Genie One, an app you build, or a tool such as Claude or Cursor. Genie One is the Databricks client and the workspace route, with no connector between them. Your app connects with a REST API. Claude and Cursor connect with MCP, aimed at one domain agent or at Genie One.
+
+<DomainArchitecture />
+
+## How a question moves
+
+Each row is one way in. Read it left to right, then down to the answer.
+
+<DrawioDiagram page={0} label="All paths" />
+
+The same file is [here](/diagrams/designing-domain-agents.drawio) if you want to edit it in draw.io.
+
+## Give each domain a narrow job
+
+| Domain agent | Questions it owns | Measures it is trusted with |
+|---|---|---|
+| Marketing & growth | Acquisition, campaigns, engagement | Spend, sessions, conversion |
+| Finance & revenue | Money in and money recognized | Bookings, payments, revenue |
+| Customer experience | What happens after the sale | Support volume, reviews, resolution time |
+| Supply & operations | Whether the business can deliver | Inventory, fulfillment, capacity |
+
+A measure that two domains both mention, such as bookings, is defined once in the [ontology](/docs/genie/ontology). The agents use that definition, so bookings means the same thing in every domain.
+
+## What you hand the agent
+
+**Instructions**, **tables**, **SQL functions**, and **examples** are configured on each independent Genie. Marketing's Genie and finance's Genie each have their own.
+
+- **Instructions.** Who the agent is, which questions to refuse, and which words map to which columns.
+- **Tables.** The curated tables, views, and metric views this Genie is allowed to query. An agent does not query objects that are not attached.
+- **SQL functions.** Unity Catalog functions the Genie may call.
+- **Examples.** Example SQL, filters, measures, fields, and joins. These belong to the agent. They are not the shared ontology.
+
+The [ontology](/docs/genie/ontology) is shared by Genie One and by every agent that is allowed to read it. Unity Catalog governs that ontology, the warehouse objects under it, and who can see a learned snippet. Instructions and examples stay on the agent. They do not change Unity Catalog metadata.
+
+- **Modeled knowledge.** Metric views, domains, pages, certification, and curated Genie Agents. Genie treats this as more authoritative than learned knowledge.
+- **Learned knowledge.** Snippets taken from metric views, dashboards, SQL, and Genie Agents, including SQL that tools such as dbt run on Databricks, plus definitions from BI tools.
+
+## What you watch after it ships
+
+- The SQL for an answer, returned with the result. Editors can open the query the agent used.
+- Whether a Genie One question cited the finance agent or the finance tables. That shows up in the Genie One trace. A conversation held directly on a Genie Agent is not in that trace.
+- A fixed set of benchmark questions on each domain agent, with the result you expect. Each agent can hold up to 500.
+- Genie One traces in the Unity Catalog unified trace table: the prompt, the response, the cited assets, the tools, and the duration.
+
+## Sources
+
+Checked against the Databricks documentation below. A few parts of the product are still in preview: subagents and the Genie One API are Beta, the Genie Agent MCP is Public Preview, and Genie One tracing is Beta.
+
+| What | Link |
+|---|---|
+| Genie One chat searches for one relevant Genie Agent, then falls back to data assets | [Chat in Genie One](https://docs.databricks.com/aws/en/genie-one/chat) |
+| Documents drafted from a Genie One chat | [Documents in Genie One](https://docs.databricks.com/aws/en/genie-one/documents) |
+| Genie One on iOS and Android | [Use Genie on mobile](https://docs.databricks.com/aws/en/genie-one/mobile) |
+| Slack routes to Genie One, or to one pinned Genie Agent | [Databricks Genie app for Slack](https://docs.databricks.com/aws/en/genie-one/genie-slack) |
+| Your app calls Genie One over HTTP | [Use the Genie One API](https://docs.databricks.com/aws/en/genie-one/api) |
+| Your app calls one Genie Agent, including a parent agent, in Agent mode | [Use the Genie Agents API](https://docs.databricks.com/aws/en/genie-agents/conversation-api) |
+| Genie One MCP for workspace questions, and the choice against the Genie Agent MCP | [Databricks-provided MCPs](https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services) |
+| Genie One MCP also exposes the ontology as tools | [Genie One MCP server](https://docs.databricks.com/aws/en/agents/mcp-tools/genie-mcp) |
+| MCP pointed at one Genie Agent | [Genie Agent MCP server](https://docs.databricks.com/aws/en/agents/mcp-tools/genie-agent) |
+| Claude and Cursor connect as external MCP clients | [Add tools and skills](https://docs.databricks.com/aws/en/ai-gateway/coding-agent-mcp-skills) |
+| A parent agent attaches other Genie Agents as subagents | [Create and manage a Genie Agent](https://docs.databricks.com/aws/en/genie-agents/set-up) |
+| Instructions, tables, SQL functions, and examples on one agent | [Tune Genie Agent quality](https://docs.databricks.com/aws/en/genie-agents/tune-quality) |
+| Modeled and learned knowledge in the ontology | [Unity Ontology](https://docs.databricks.com/aws/en/unity-ontology/) |
+| Benchmarks on a Genie Agent | [Test and monitor a Genie Agent](https://docs.databricks.com/aws/en/genie-agents/monitor) |
+| Genie One traces in a Unity Catalog table. Genie Agent conversations are not included | [Monitor Genie One with the unified trace table](https://docs.databricks.com/aws/en/ai-gateway/genie-traces) |

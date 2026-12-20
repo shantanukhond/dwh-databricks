@@ -91,6 +91,7 @@ const config: Config = {
           items: [
             {label: '01 · Data Loading', to: '/docs/data-loading'},
             {label: '02 · SCD', to: '/docs/scd'},
+            {label: '03 · Genie', to: '/docs/genie'},
             {label: 'Getting Started', to: '/docs/getting-started'},
           ],
         },
@@ -102,7 +103,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `DWH on Databricks — a free YouTube course · ${new Date().getFullYear()}`,
+      copyright: `© ${new Date().getFullYear()} Shantanu Khond · Fulztech`,
     },
     prism: {
       theme: prismThemes.github,

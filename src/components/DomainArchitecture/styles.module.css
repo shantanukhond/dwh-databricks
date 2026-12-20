@@ -1,0 +1,719 @@
+.board {
+  --arch-ink: #1c2434;
+  --arch-muted: #5c6573;
+  --arch-label: #e06a32;
+  --arch-paper: #f7f4ef;
+  --arch-band: #efeae3;
+  --arch-card: #fffcf8;
+  --arch-navy: #1e2d4d;
+  --arch-navy-card: #26385c;
+  --arch-peach: #f6eadc;
+  margin: 1.25rem 0 2rem;
+  padding: 1.6rem 1.35rem 1.35rem;
+  border-radius: 1rem;
+  background: var(--arch-paper);
+  color: var(--arch-ink);
+  container-type: inline-size;
+}
+
+.credit {
+  margin: 0.85rem 0 0;
+  padding-right: 2.75rem;
+  color: var(--arch-muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--arch-label);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 0 1.15rem;
+  max-width: 16em;
+  color: var(--arch-ink);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.spine {
+  display: grid;
+  grid-template-columns: 7.35rem minmax(0, 1fr) 5.6rem;
+  grid-template-areas:
+    'rail exp labExp'
+    'rail con labCon'
+    'rail route labRoute'
+    'rail dom labDom'
+    'rail ctx labCtx'
+    'data data labData'
+    'obs obs labObs';
+  column-gap: 0.4rem;
+  row-gap: 0.55rem;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.85rem;
+}
+
+.label {
+  color: var(--arch-label);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.experience,
+.routing,
+.context {
+  background: var(--arch-band);
+}
+
+.connectors {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px #d4c9bb;
+}
+
+.band {
+  grid-column: 2 / 4;
+  z-index: 0;
+  border-radius: 0.85rem;
+}
+
+.bandExperience {
+  grid-row: 1;
+  background: var(--arch-band);
+}
+
+.bandConnectors {
+  grid-row: 2;
+  box-shadow: inset 0 0 0 1.5px #d4c9bb;
+}
+
+.bandRouting {
+  grid-row: 3;
+  background: var(--arch-band);
+}
+
+.bandDomains {
+  grid-row: 4;
+  background: var(--arch-navy);
+}
+
+.bandContext {
+  grid-row: 5;
+  z-index: 1;
+  background: var(--arch-band);
+}
+
+.bandData {
+  grid-column: 1 / -1;
+  grid-row: 6;
+  z-index: 1;
+  background: var(--arch-peach);
+}
+
+.bandObserve {
+  grid-column: 1 / -1;
+  grid-row: 7;
+  z-index: 1;
+  background: var(--arch-navy);
+}
+
+.frontLabel {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.45rem 0.55rem 0.45rem 0;
+  text-align: right;
+}
+
+.labelExperience {
+  grid-area: labExp;
+}
+
+.labelConnectors {
+  grid-area: labCon;
+}
+
+.labelRouting {
+  grid-area: labRoute;
+}
+
+.rail {
+  grid-area: rail;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  background: transparent;
+}
+
+.railHead {
+  grid-row: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0.15rem;
+  padding: 0.75rem 0.4rem;
+  border: 1.5px solid var(--arch-label);
+  border-radius: 0.9rem;
+  background: var(--arch-card);
+  box-shadow: 0 10px 24px rgba(28, 36, 52, 0.06);
+}
+
+.railHead strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.surfaces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.15rem 0.35rem;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--arch-muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.railHead span {
+  color: var(--arch-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.railHead .same {
+  color: var(--arch-label);
+  font-weight: 700;
+}
+
+.railDomains,
+.railOntology {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--arch-label);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.railDomains {
+  grid-row: 4;
+}
+
+.railOntology {
+  grid-row: 5;
+}
+
+.railDomains > span,
+.railOntology > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  padding: 0.4rem 0.5rem 0.45rem;
+  border-radius: 0.65rem;
+  background: var(--arch-peach);
+}
+
+.railDomains em,
+.railOntology em {
+  color: var(--arch-label);
+  font-size: 0.56rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.railDomains::before,
+.railOntology::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -0.85rem;
+  width: 0.85rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--arch-label);
+}
+
+.railOntology::before {
+  right: -1.55rem;
+  width: 1.55rem;
+}
+
+.frontSlot {
+  z-index: 1;
+  min-width: 0;
+  padding: 0.45rem 0 0.45rem 0.45rem;
+}
+
+.slotExperience {
+  grid-area: exp;
+}
+
+.slotConnectors {
+  grid-area: con;
+}
+
+.slotRouting {
+  grid-area: route;
+  display: flex;
+}
+
+.labelDomains,
+.slotDomains {
+  z-index: 1;
+}
+
+.labelDomains {
+  grid-area: labDom;
+  color: #f0b59a;
+}
+
+.slotDomains {
+  grid-area: dom;
+}
+
+.labelContext,
+.slotContext,
+.labelData,
+.slotData,
+.labelObserve,
+.slotObserve {
+  z-index: 1;
+}
+
+.labelContext {
+  grid-area: labCtx;
+}
+
+.slotContext {
+  grid-area: ctx;
+}
+
+.labelData {
+  grid-area: labData;
+}
+
+.slotData {
+  grid-area: data;
+}
+
+.labelObserve {
+  grid-area: labObs;
+  display: block;
+  align-self: center;
+  min-width: 0;
+  color: #f0b59a;
+  text-align: right;
+}
+
+.slotObserve {
+  grid-area: obs;
+}
+
+.slotObserve .wide {
+  height: 100%;
+}
+
+.slotRouting .overview {
+  flex: 1;
+}
+
+.cards[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.7rem 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--arch-card);
+  box-shadow:
+    0 1px 2px rgba(28, 36, 52, 0.04),
+    inset 0 0 0 1px rgba(28, 36, 52, 0.05);
+}
+
+.overview > strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.overview > span {
+  color: var(--arch-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.overview .resources {
+  margin-top: 0.15rem;
+}
+
+.domains {
+  background: var(--arch-navy);
+}
+
+.domains .label {
+  color: #f0b59a;
+}
+
+.data {
+  background: var(--arch-peach);
+}
+
+.catalog {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 5 / 8;
+  z-index: 0;
+  margin: -0.4rem -0.12rem -0.15rem;
+  border: 1.5px dashed #c4b5a6;
+  border-radius: 1rem;
+  pointer-events: none;
+}
+
+.catalogLabel {
+  position: absolute;
+  top: -0.55rem;
+  right: 0.85rem;
+  padding: 0 0.45rem;
+  background: var(--arch-paper);
+  color: var(--arch-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cards,
+.cardsInverse,
+.knowledge {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cardsInverse {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cards li,
+.cardsInverse li,
+.wide,
+.resources li,
+.independent,
+.ontology,
+.knowledge li {
+  border-radius: 0.65rem;
+}
+
+.cards li,
+.wide {
+  background: var(--arch-card);
+  padding: 0.7rem 0.75rem;
+  box-shadow:
+    0 1px 2px rgba(28, 36, 52, 0.04),
+    inset 0 0 0 1px rgba(28, 36, 52, 0.05);
+}
+
+.cards li,
+.cardsInverse li,
+.wide,
+.resources li,
+.knowledge li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.cards strong,
+.wide strong,
+.resources strong,
+.ontology > strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.cards span,
+.wide span,
+.resources span {
+  color: var(--arch-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.cardsInverse li {
+  background: var(--arch-navy-card);
+  padding: 0.6rem 0.45rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.cardsInverse strong,
+.cardsInverse span {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.cardsInverse strong {
+  color: #fff;
+  font-size: 0.82rem;
+}
+
+.cardsInverse span {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.contextBody {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.independent {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  background: var(--arch-card);
+  box-shadow: inset 0 0 0 1px rgba(28, 36, 52, 0.08);
+}
+
+.independent > strong {
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.independent > span {
+  color: var(--arch-muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resources li {
+  align-items: center;
+  background: var(--arch-band);
+  flex: 0 0 auto;
+  justify-content: center;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  list-style: none;
+  text-align: center;
+  width: max-content;
+}
+
+.resources strong {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.ontology {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  background: var(--arch-label);
+  color: #fff;
+}
+
+.knowledge {
+  grid-template-columns: 1fr 1fr;
+}
+
+.knowledge li {
+  padding: 0.45rem 0.55rem;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.knowledge em {
+  color: #fff;
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.knowledge span {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.observeRow {
+  background: var(--arch-navy);
+}
+
+.observeRow .label {
+  color: #f0b59a;
+}
+
+.observeRow .wide {
+  background: var(--arch-navy-card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.observeRow .wide strong {
+  color: #fff;
+}
+
+.observeRow .wide span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@container (max-width: 560px) {
+  .title {
+    font-size: 1.35rem;
+  }
+
+  .row,
+  .cards,
+  .knowledge {
+    grid-template-columns: 1fr;
+  }
+
+  .cardsInverse {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .spine {
+    grid-template-columns: minmax(0, 1fr) 5.6rem;
+    grid-template-areas:
+      'rail rail'
+      'exp labExp'
+      'con labCon'
+      'route labRoute'
+      'dom labDom'
+      'ctx labCtx'
+      'data labData'
+      'obs labObs';
+  }
+
+  .band {
+    display: none;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.15rem;
+    box-shadow: none;
+  }
+
+  .railHead,
+  .railDomains,
+  .railOntology {
+    grid-row: auto;
+  }
+
+  .railDomains::before,
+  .railOntology::before {
+    display: none;
+  }
+
+  .catalog {
+    grid-row: 6 / 9;
+    margin: 0.2rem 0 0;
+  }
+
+  .labelExperience,
+  .slotExperience,
+  .labelRouting,
+  .slotRouting,
+  .labelContext,
+  .slotContext {
+    border-radius: 0.85rem;
+    background: var(--arch-band);
+  }
+
+  .labelConnectors,
+  .slotConnectors {
+    border-radius: 0.85rem;
+    box-shadow: inset 0 0 0 1.5px #d4c9bb;
+  }
+
+  .labelDomains,
+  .slotDomains,
+  .labelObserve,
+  .slotObserve {
+    border-radius: 0.85rem;
+    background: var(--arch-navy);
+  }
+
+  .labelData,
+  .slotData {
+    border-radius: 0.85rem;
+    background: var(--arch-peach);
+  }
+
+  .contextBody {
+    flex-wrap: wrap;
+  }
+
+  .ontology,
+  .independent {
+    flex: 1 1 100%;
+  }
+}
