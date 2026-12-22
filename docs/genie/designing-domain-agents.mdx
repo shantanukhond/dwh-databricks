@@ -5,19 +5,12 @@ description: Split Genie into domain agents that share one semantic layer and on
 ---
 
 import DomainArchitecture from '@site/src/components/DomainArchitecture';
-import DrawioDiagram from '@site/src/components/DrawioDiagram';
 
 One Genie space that can see every table will answer a revenue question with a marketing definition. Split the work by domain. People ask from a client: Genie One, an app you build, or a tool such as Claude or Cursor. Genie One is the Databricks client and the workspace route, with no connector between them. Your app connects with a REST API. Claude and Cursor connect with MCP, aimed at one domain agent or at Genie One.
 
 <DomainArchitecture />
 
-## How a question moves
-
-Each row is one way in. Read it left to right, then down to the answer.
-
-<DrawioDiagram page={0} label="All paths" />
-
-The same file is [here](/diagrams/designing-domain-agents.drawio) if you want to edit it in draw.io.
+<p><a href="/img/domain-agent-architecture.png" download="domain-agent-architecture.png">Download this diagram</a></p>
 
 ## Give each domain a narrow job
 
