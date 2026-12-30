@@ -108,3 +108,36 @@
   height: 100%;
   border: 0;
 }
+
+/* ---- Wide view: the navbar button hides both sidebars (src/components/WideView) ---- */
+@media (min-width: 997px) {
+  html[data-wide] .theme-doc-sidebar-container,
+  html[data-wide] .col:has(> .theme-doc-toc-desktop) {
+    display: none;
+  }
+
+  html[data-wide] main[class*='docMainContainer'] {
+    max-width: 100%;
+  }
+
+  html[data-wide] main[class*='docMainContainer'] > .container {
+    max-width: 1500px !important;
+  }
+
+  html[data-wide] main[class*='docMainContainer'] .row > .col:has(article) {
+    max-width: 100% !important;
+  }
+
+  /* A whole picture or video fits on the screen. */
+  html[data-wide] .markdown img {
+    display: block;
+    width: auto;
+    max-height: 75vh;
+    margin-inline: auto;
+  }
+
+  html[data-wide] .youtube-embed {
+    max-width: calc(75vh * 16 / 9);
+    margin-inline: auto;
+  }
+}

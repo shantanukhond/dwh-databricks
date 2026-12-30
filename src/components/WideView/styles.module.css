@@ -1,0 +1,22 @@
+.button {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ifm-navbar-link-color);
+  font-weight: var(--ifm-font-weight-semibold);
+}
+
+.button:hover {
+  color: var(--ifm-navbar-link-hover-color);
+}
+
+.label {
+  font-size: 0.9rem;
+}
+
+/* The same width at which Docusaurus shows its sidebars. */
+@media (min-width: 997px) {
+  .button {
+    display: inline-flex;
+  }
+}

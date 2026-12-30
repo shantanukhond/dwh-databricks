@@ -30,6 +30,16 @@ const config: Config = {
     locales: ['en'],
   },
 
+  // Applies the saved wide view before the page is drawn, so the sidebars do not flash.
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML:
+        "try{if(localStorage.getItem('dwh-wide-view')==='1')document.documentElement.setAttribute('data-wide','')}catch(e){}",
+    },
+  ],
+
   themes: ['@docusaurus/theme-mermaid'],
 
   presets: [
@@ -69,6 +79,7 @@ const config: Config = {
           position: 'left',
           label: 'Course',
         },
+        {type: 'custom-wideView', position: 'right'},
         {
           href: 'https://youtube.com/@shantanukhond',
           position: 'right',

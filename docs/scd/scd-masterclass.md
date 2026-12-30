@@ -86,6 +86,10 @@ Changed values are in **bold**.
 
 <h3>Type 0: Keep the Original</h3>
 
+:::info[Why Type 0 exists]
+Some facts are only true once, like the channel that first brought a customer in. If a later load overwrites it, the original is gone and marketing credits the wrong campaign. Type 0 protects that first value.
+:::
+
 In **SCD Type 0**, dimension records retain their initial values permanently. Incoming changes to existing business keys are explicitly ignored.
 
 * **Gold Standard Example:** **Customer First-Touch Acquisition Channel & Registration Attribution**.
@@ -177,6 +181,10 @@ target_table.alias("target").merge(
 
 <h3>Type 1: Overwrite</h3>
 
+:::info[Why Type 1 exists]
+Not every change is worth remembering. Nobody needs a report on a misspelled name. Type 1 keeps the table small and simple by storing only the latest value.
+:::
+
 In **SCD Type 1**, changes overwrite existing data in-place. The table always reflects the **latest current state**, with zero history retained.
 
 * **Gold Standard Example:** **Contact Information & Typo Corrections**.
@@ -243,31 +251,33 @@ CREATE OR REPLACE TABLE sandbox.bronze.dim_customer_contact (
 <h4>Production PySpark Code</h4>
 
 ```python
-from delta import DeltaTable
-from pyspark.sql.functions import col
+from delta.tables import DeltaTable
+from pyspark.sql.functions import col, current_timestamp, lit
 
-ing_df = DeltaTable.forName(spark, "sandbox.ingress.customer_contact").toDF()
-brnz = DeltaTable.forName(spark, "sandbox.bronze.dim_customer_contact").alias("brz")
 
-brnz.merge(
+def differs(left, right, columns):
+    """True when any column changed. Unlike !=, eqNullSafe also notices a change from or to NULL."""
+    changed = lit(False)
+    for c in columns:
+        changed = changed | ~col(f"{left}.{c}").eqNullSafe(col(f"{right}.{c}"))
+    return changed
+
+
+ing_df = spark.read.table("sandbox.ingress.customer_contact")
+brnz = DeltaTable.forName(spark, "sandbox.bronze.dim_customer_contact")
+
+tracked = ["c_name", "c_email", "c_phone", "marketing_opt_in"]
+values = {c: f"ing.{c}" for c in tracked} | {"last_updated_at": current_timestamp()}
+
+brnz.alias("brz").merge(
     ing_df.alias("ing"),
-    col("brz.c_custkey") == col("ing.c_custkey"),
+    "brz.c_custkey = ing.c_custkey",
 ).whenMatchedUpdate(
-    condition=(
-        (col("brz.c_name") != col("ing.c_name")) |
-        (col("brz.c_email") != col("ing.c_email")) |
-        (col("brz.c_phone") != col("ing.c_phone")) |
-        (col("brz.marketing_opt_in") != col("ing.marketing_opt_in"))
-    ),
-    set={
-        "c_name": "ing.c_name",
-        "c_email": "ing.c_email",
-        "c_phone": "ing.c_phone",
-        "marketing_opt_in": "ing.marketing_opt_in",
-        "last_updated_at": "current_timestamp()"
-    },
-).whenNotMatchedInsertAll(
-).whenNotMatchedBySourceDelete(
+    condition=differs("brz", "ing", tracked),
+    set=values,
+).whenNotMatchedInsert(
+    values={"c_custkey": "ing.c_custkey"} | values,
+).whenNotMatchedBySourceDelete(    # only when the source sends every customer, every time
 ).execute()
 ```
 
@@ -278,6 +288,10 @@ brnz.merge(
 <TabItem value="type-2" label="Type 2">
 
 <h3>Type 2: Full Version History</h3>
+
+:::info[Why Type 2 exists]
+Type 1 forgets. After a customer moves from California to Texas, their old orders would look like Texas orders too, and the tax report would be wrong. Type 2 keeps every version, so each order finds the address that was true on its date.
+:::
 
 In **SCD Type 2**, every change creates a **new version row**. The previous version row is closed by setting `is_current = false` and recording the `effective_end_date`. A new row is inserted with `is_current = true` and `effective_end_date = 2999-01-01`.
 
@@ -302,6 +316,10 @@ Three joins sort every customer into new, updated or deleted.
 **3. Deleted:** in the dimension, but no longer in the batch. This works only when the source sends every customer, every time.
 
 ![Left anti join the other way: customer 103 is only in the dimension, so it was deleted](resources/scd-type2-step3-deleted.png)
+
+**4. Load:** one MERGE does all three. A changed customer goes in twice: once with its key to close the old row, once with a NULL key to insert the new one.
+
+![Each staged row, the row it matches, and what MERGE does](resources/scd-type2-step4-merge.png)
 
 **The payoff:** each order finds the version that was valid on its own date.
 
@@ -377,79 +395,58 @@ from datetime import datetime
 from delta.tables import DeltaTable
 from pyspark.sql.functions import col, lit
 
+OPEN_END = datetime(2999, 1, 1)
+batch_ts = datetime.now()    # one value for the whole load, so old and new versions meet exactly
+tracked = ["c_name", "c_address", "c_city", "c_state", "tax_jurisdiction_code"]
+
+
+def differs(left, right, columns):
+    """True when any column changed. Unlike !=, eqNullSafe also notices a change from or to NULL."""
+    changed = lit(False)
+    for c in columns:
+        changed = changed | ~col(f"{left}.{c}").eqNullSafe(col(f"{right}.{c}"))
+    return changed
+
+
 ing_df = spark.read.table("sandbox.ingress.customer_address").alias("ing")
-brz_df = spark.read.table("sandbox.bronze.dim_customer_address").alias("brz")
+# Compare with the current versions only, or a second run would find old versions "changed" again
+brz_df = spark.read.table("sandbox.bronze.dim_customer_address").where("is_current").alias("brz")
 
-# 1. Identify New Records (Left-Anti Join)
-new_df = ing_df.join(
-    brz_df,
-    col("ing.c_custkey") == col("brz.c_custkey"),
-    "leftanti"
-).withColumns({
-    "effective_start_date": lit(datetime.now()),
-    "effective_end_date": lit(datetime(2999, 1, 1)),
-    "is_current": lit(True)
-})
+# 1. New records (left anti join)
+new_df = ing_df.join(brz_df, "c_custkey", "left_anti")
+new_df.display()
 
-# 2. Identify Updated Records (New versions to insert vs. old versions to expire)
-insert_updated_df = ing_df.join(
-    brz_df,
-    col("ing.c_custkey") == col("brz.c_custkey"),
-    "inner"
-).filter(
-    (col("ing.c_address") != col("brz.c_address")) |
-    (col("ing.c_city") != col("brz.c_city")) |
-    (col("ing.c_state") != col("brz.c_state"))
-).select("ing.*").withColumns({
-    "effective_start_date": lit(datetime.now()),
-    "effective_end_date": lit(datetime(2999, 1, 1)),
-    "is_current": lit(True)    
-})
+# 2. Updated records (inner join, and a value differs)
+changed_df = (ing_df.join(brz_df, "c_custkey")
+                    .where(differs("ing", "brz", tracked))
+                    .select("ing.*"))
+changed_df.display()
 
-update_old_df = ing_df.join(
-    brz_df,
-    col("ing.c_custkey") == col("brz.c_custkey"),
-    "inner"
-).filter(
-    (col("ing.c_address") != col("brz.c_address")) |
-    (col("ing.c_city") != col("brz.c_city")) |
-    (col("ing.c_state") != col("brz.c_state"))
-).select("brz.*").withColumns({
-    "effective_end_date": lit(datetime.now()),
-    "is_current": lit(False)
-})
+# 3. Deleted records (left anti join, sides swapped)
+deleted_df = brz_df.join(ing_df, "c_custkey", "left_anti")
+deleted_df.display()
 
-# 3. Identify Deleted Records (Left-Anti Join)
-delete_df = brz_df.join(
-    ing_df,
-    col("brz.c_custkey") == col("ing.c_custkey"),
-    "left_anti"         
-).withColumns({
-    "effective_end_date": lit(datetime.now()),
-    "is_current": lit(False)
-})
+# 4. Load all three with one MERGE. A changed customer goes in twice: with its key, to close
+#    the old row, and with a NULL key, which matches nothing and so inserts the new row.
+staged_df = (ing_df.withColumn("merge_key", col("c_custkey"))
+                   .unionByName(changed_df.withColumn("merge_key", lit(None).cast("bigint"))))
 
-# 4. Merge to close old/deleted rows, then append new active rows
-delta_tbl = DeltaTable.forName(spark, "sandbox.bronze.dim_customer_address")
-
-delta_tbl.alias("brz").merge(
-    update_old_df.alias("upd"),
-    "brz.c_custkey = upd.c_custkey AND brz.is_current = true"
-).whenMatchedUpdate(set={
-    "is_current": "false",
-    "effective_end_date": "current_timestamp()"
-}).execute()
-
-delta_tbl.alias("brz").merge(
-    delete_df.alias("del"),
-    "brz.c_custkey = del.c_custkey AND brz.is_current = true"
-).whenMatchedUpdate(set={
-    "is_current": "false",
-    "effective_end_date": "current_timestamp()"
-}).execute()
-
-new_df.write.mode("append").saveAsTable("sandbox.bronze.dim_customer_address")
-insert_updated_df.write.mode("append").saveAsTable("sandbox.bronze.dim_customer_address")
+(DeltaTable.forName(spark, "sandbox.bronze.dim_customer_address").alias("brz")
+    .merge(staged_df.alias("ing"), "brz.c_custkey = ing.merge_key AND brz.is_current")
+    # Close the old version
+    .whenMatchedUpdate(
+        condition=differs("brz", "ing", tracked),
+        set={"is_current": lit(False), "effective_end_date": lit(batch_ts)})
+    # Add the new version, and customers never seen before
+    .whenNotMatchedInsert(values={c: f"ing.{c}" for c in ["c_custkey"] + tracked} | {
+        "effective_start_date": lit(batch_ts),
+        "effective_end_date": lit(OPEN_END),
+        "is_current": lit(True)})
+    # Gone from the source: close it, never delete it
+    .whenNotMatchedBySourceUpdate(
+        condition="brz.is_current",
+        set={"is_current": lit(False), "effective_end_date": lit(batch_ts)})
+    .execute())
 ```
 
 <h4>Fact Table Point-in-Time Join</h4>
@@ -475,6 +472,10 @@ JOIN sandbox.bronze.dim_customer_address c
 <TabItem value="type-3" label="Type 3">
 
 <h3>Type 3: Previous Value</h3>
+
+:::info[Why Type 3 exists]
+Sometimes you only need to compare now with just before, such as a sales rep's new territory against the old one. With Type 2 those values sit in different rows. Type 3 puts them side by side in one row.
+:::
 
 In **SCD Type 3**, the dimension maintains one row per business key and adds dedicated columns to store previous values (e.g., `current_territory` and `previous_territory`).
 
@@ -546,7 +547,7 @@ target_table.alias("tgt").merge(
     source_df.alias("src"),
     "tgt.rep_id = src.rep_id"
 ).whenMatchedUpdate(
-    condition="tgt.current_territory != src.territory",
+    condition="NOT (tgt.current_territory <=> src.territory)",  # <=> is the NULL-safe equals
     set={
         "previous_territory": "tgt.current_territory",
         "current_territory": "src.territory",
@@ -558,7 +559,7 @@ target_table.alias("tgt").merge(
         "rep_id": "src.rep_id",
         "rep_name": "src.rep_name",
         "current_territory": "src.territory",
-        "previous_territory": "lit(None).cast('string')",
+        "previous_territory": "CAST(NULL AS STRING)",
         "territory_effective_date": "src.effective_date",
         "last_updated_at": "current_timestamp()"
     }
@@ -572,6 +573,10 @@ target_table.alias("tgt").merge(
 <TabItem value="type-4" label="Type 4">
 
 <h3>Type 4: Mini-Dimension</h3>
+
+:::info[Why Type 4 exists]
+Type 2 adds a row for every change. That is fine for an address, but a credit score changes every month: 10 million customers × 12 months can add 120 million rows a year. Type 4 moves the fast-changing part into its own small table, so the customer table stops growing.
+:::
 
 When entity attributes change at high velocity (e.g., weekly or monthly), tracking them via Type 2 causes **catastrophic row explosion**.
 
@@ -700,6 +705,10 @@ CREATE OR REPLACE TABLE sandbox.bronze.fact_loans (
 
 <h3>Type 5: Mini-Dimension + Pointer to Today (4 + 1)</h3>
 
+:::info[Why Type 5 exists]
+Type 4 knows a customer's profile on the day of each loan, but not their profile today: you would have to search the loans for the latest one. Type 5 adds one pointer on the customer row that always shows today's profile.
+:::
+
 In standard Type 4, querying a customer's **current** profile requires joining through the fact table or scanning the latest transaction.
 
 * **Gold Standard Example:** **Customer Risk Profile with Outrigger BI Slicing**.
@@ -796,6 +805,10 @@ GROUP BY p.risk_tier;
 
 <h3>Type 6: Hybrid (1 + 2 + 3)</h3>
 
+:::info[Why Type 6 exists]
+When sales districts are redrawn, managers ask two questions: what did each district sell back then, and what would those sales look like under the new districts? Type 2 answers only the first one easily. Type 6 keeps both answers in the same table.
+:::
+
 **SCD Type 6** combines all three foundational patterns (1 + 2 + 3 = 6):
 - **Type 2**: When a territory changes, a new row is inserted with `effective_start_date` and `effective_end_date`.
 - **Type 3**: The row records `previous_district`.
@@ -872,50 +885,46 @@ from datetime import datetime
 from delta.tables import DeltaTable
 from pyspark.sql.functions import col, lit
 
-ing_df = spark.read.table("sandbox.ingress.rep_realignments").alias("ing")
+OPEN_END = datetime(2999, 1, 1)
+batch_ts = datetime.now()
+
+ing_df = spark.read.table("sandbox.ingress.rep_realignments")
 t6_tbl = DeltaTable.forName(spark, "sandbox.bronze.dim_sales_rep_type6")
 
-# Phase 1: Type 1 Update - Overwrite current_district across ALL rows for changed reps
-t6_tbl.alias("tgt").merge(
-    ing_df.alias("src"),
-    "tgt.rep_id = src.rep_id"
-).whenMatchedUpdate(
-    condition="tgt.current_district != src.district",
-    set={"current_district": "src.district"}
-).execute()
+# Phase 1: Types 2 and 3 - close the current row, add a new one that remembers the previous district.
+# As in Type 2, a changed rep goes in twice: with its key to close, with a NULL key to insert.
+current_df = t6_tbl.toDF().where("is_current")
+changed_df = (ing_df.alias("src").join(current_df.alias("cur"), "rep_id")
+                    .where("NOT (src.district <=> cur.historical_district)")
+                    .select("src.*", col("cur.historical_district").alias("previous_district")))
 
-# Phase 2: Type 2 & 3 - Close current active row and insert new row
-curr_rows = t6_tbl.toDF().filter("is_current = true")
-changed = ing_df.join(
-    curr_rows.alias("tgt"),
-    col("ing.rep_id") == col("tgt.rep_id"),
-    "inner"
-).filter(col("ing.district") != col("tgt.historical_district"))
+staged_df = (ing_df.withColumn("previous_district", lit(None).cast("string"))
+                   .withColumn("merge_key", col("rep_id"))
+                   .unionByName(changed_df.withColumn("merge_key", lit(None).cast("bigint"))))
 
-# Close current active version
-t6_tbl.alias("tgt").merge(
-    changed.select("ing.rep_id").alias("chg"),
-    "tgt.rep_id = chg.rep_id AND tgt.is_current = true"
-).whenMatchedUpdate(
-    set={
-        "effective_end_date": "current_timestamp()",
-        "is_current": "false"
-    }
-).execute()
+(t6_tbl.alias("tgt")
+    .merge(staged_df.alias("src"), "tgt.rep_id = src.merge_key AND tgt.is_current")
+    .whenMatchedUpdate(
+        condition="NOT (tgt.historical_district <=> src.district)",
+        set={"is_current": lit(False), "effective_end_date": lit(batch_ts)})
+    .whenNotMatchedInsert(values={
+        "rep_id": "src.rep_id",
+        "rep_name": "src.rep_name",
+        "historical_district": "src.district",
+        "current_district": "src.district",
+        "previous_district": "src.previous_district",
+        "effective_start_date": lit(batch_ts),
+        "effective_end_date": lit(OPEN_END),
+        "is_current": lit(True)})
+    .execute())
 
-# Append new active version
-new_versions = changed.select(
-    col("ing.rep_id"),
-    col("ing.rep_name"),
-    col("ing.district").alias("historical_district"),
-    col("ing.district").alias("current_district"),
-    col("tgt.historical_district").alias("previous_district"),
-    lit(datetime.now()).alias("effective_start_date"),
-    lit(datetime(2999, 1, 1)).alias("effective_end_date"),
-    lit(True).alias("is_current")
-)
-
-new_versions.write.mode("append").saveAsTable("sandbox.bronze.dim_sales_rep_type6")
+# Phase 2: Type 1 - overwrite current_district on every row of the rep
+(t6_tbl.alias("tgt")
+    .merge(ing_df.alias("src"), "tgt.rep_id = src.rep_id")
+    .whenMatchedUpdate(
+        condition="NOT (tgt.current_district <=> src.district)",
+        set={"current_district": "src.district"})
+    .execute())
 ```
 
 </TabItem>
@@ -926,7 +935,11 @@ new_versions.write.mode("append").saveAsTable("sandbox.bronze.dim_sales_rep_type
 
 <h3>Type 7: Two Keys in the Fact Table</h3>
 
-At petabyte scale (billions of fact records), joining fact tables to Type 2 dimensions with temporal filters (`f.orderdate BETWEEN c.start_date AND c.end_date`) causes massive query latency.
+:::info[Why Type 7 exists]
+Type 2 needs a date-range join every time someone runs a report, and that is slow on billions of orders. Type 7 does that work once, when the order is loaded, and stores two keys: one for the version back then, one for the customer today.
+:::
+
+At petabyte scale (billions of fact records), joining fact tables to Type 2 dimensions with temporal filters (`f.orderdate >= c.effective_start_date AND f.orderdate < c.effective_end_date`) causes massive query latency.
 
 * **Gold Standard Example:** **Omnichannel E-Commerce Fact Mart**.
   The fact table stores **two keys** for the customer dimension:
@@ -1066,7 +1079,7 @@ CREATE OR REPLACE TABLE sandbox.bronze.orders_type7 (
 
 ## Databricks & Delta Lake Best Practices
 
-1. **Deterministic Sentinel End Dates:** Use `2999-01-01` instead of `NULL` for open records. This enables simple `BETWEEN start_date AND end_date` predicates and avoids 3-valued boolean logic in Spark SQL.
+1. **Deterministic Sentinel End Dates:** Use `2999-01-01` instead of `NULL` for open records. The date filter then needs no `NULL` check: `orderdate >= effective_start_date AND orderdate < effective_end_date`. Avoid `BETWEEN` here: it includes both ends, so an order placed on the day of a change matches two versions and is counted twice.
 2. **Liquid Clustering:** For large Type 2 and Type 6 tables, cluster on the business key and active flag:
    ```sql
    ALTER TABLE sandbox.bronze.dim_customer_address CLUSTER BY (c_custkey, is_current);
