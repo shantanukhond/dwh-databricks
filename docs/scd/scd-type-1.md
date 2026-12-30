@@ -36,6 +36,10 @@ Type 1 is one Delta `MERGE` from `sandbox.ingress.customer` into
 `sandbox.bronze.customer`. The match key is `c_custkey`. There is no separate
 insert, update, or delete pass, and no history is kept.
 
+Left is inserted, the middle is overwritten when something changed, right is deleted:
+
+![Type 1: 104 inserted, 101 overwritten, 103 deleted](resources/scd-type1-overwrite.png)
+
 ```python
 from delta import DeltaTable
 from pyspark.sql.functions import col

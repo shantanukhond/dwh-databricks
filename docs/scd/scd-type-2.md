@@ -45,7 +45,8 @@ We do these changes in multiple phases and steps as follows
 
 ### 1. Identify New Records
 This is simple Left Anti Join Which can be described as following diagram 
-![Left Anti Join](resources/scd-2-venn-dia.png)
+
+![Left anti join: customer 104 is only in the batch, so it is new](resources/scd-type2-step1-new.png)
 
 Using left anti join we can simply find records which are available in ingress table but not available in bronze table so that they can be loaded wih current 
 ```python
@@ -65,6 +66,8 @@ display(new_df)
 
 
 ### 2. Identify Updated records
+![Inner join: 101 and 102 are in both, but only 101 changed](resources/scd-type2-step2-updated.png)
+
 Here there is two step mechanism 
 1. Identifying old records to mark them inactive and update their `is_current` state to false and `effective_end_date` to today.
 ```py
@@ -105,6 +108,8 @@ display(update_old_df)
 ```
 
 ### 3. Identify Deleted Records
+![Left anti join the other way: customer 103 is only in the dimension, so it was deleted](resources/scd-type2-step3-deleted.png)
+
 This one is similar as identifying new records Similar as 1 but exact opposite logic find records in bronze missing in ingress. Once we have all these simply update end date as today or load date and mark `is_current = false` 
 ```sql
 delete_df = brz_df.join(ing_df,

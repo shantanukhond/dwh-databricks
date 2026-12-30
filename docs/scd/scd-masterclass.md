@@ -60,6 +60,10 @@ In **SCD Type 0**, dimension records retain their initial values permanently. In
 * **Gold Standard Example:** **Customer First-Touch Acquisition Channel & Registration Attribution**.
   When a customer signs up via an organic search or a paid partner campaign (`SEO_ORGANIC`, `PARTNER_Q1_PROMO`), that acquisition source is an immutable historical fact. Even if marketing later reclassifies campaigns or the user re-engages via email or paid social, the original acquisition attribution must never be modified.
 
+Only customers who are not in the dimension yet get in. Customer 101 comes back through paid social, and the original `SEO_ORGANIC` stays:
+
+![Type 0: only customer 103 is inserted](resources/scd-type0-insert-only.png)
+
 ### Target Schema (Delta Lake SQL)
 ```sql
 CREATE OR REPLACE TABLE sandbox.bronze.dim_customer_acquisition (
@@ -105,6 +109,10 @@ In **SCD Type 1**, changes overwrite existing data in-place. The table always re
 
 * **Gold Standard Example:** **Contact Information & Typo Corrections**.
   A customer corrects the spelling of their name from `Smyth` to `Smith`, updates their mobile phone number, or modifies their email address. Operational notification systems and marketing messaging only care about reaching the customer **today**.
+
+Left is inserted, the middle is overwritten when something changed, right is deleted:
+
+![Type 1: 104 inserted, 101 overwritten, 103 deleted](resources/scd-type1-overwrite.png)
 
 ### Target Schema (Delta Lake SQL)
 ```sql
@@ -176,6 +184,21 @@ CREATE OR REPLACE TABLE sandbox.bronze.dim_customer_address (
     is_current BOOLEAN
 ) USING DELTA;
 ```
+
+### How the Changes Are Found
+Three joins sort every customer into new, updated or deleted.
+
+**1. New:** in the batch, but not in the dimension.
+
+![Left anti join: customer 104 is only in the batch, so it is new](resources/scd-type2-step1-new.png)
+
+**2. Updated:** in both, and at least one value is different.
+
+![Inner join: 101 and 102 are in both, but only 101 changed](resources/scd-type2-step2-updated.png)
+
+**3. Deleted:** in the dimension, but no longer in the batch. This works only when the source sends every customer, every time.
+
+![Left anti join the other way: customer 103 is only in the dimension, so it was deleted](resources/scd-type2-step3-deleted.png)
 
 ### Production PySpark Code (The 4-Phase Detection Pattern)
 ```python
@@ -259,6 +282,10 @@ insert_updated_df.write.mode("append").saveAsTable("sandbox.bronze.dim_customer_
 ```
 
 ### Fact Table Point-in-Time Join
+Each order finds the version that was valid on its own date:
+
+![Customer 101: two orders fall in the California version, one in the Texas version](resources/scd-type2-order-timeline.png)
+
 ```sql
 SELECT 
     f.orderkey,
@@ -282,6 +309,10 @@ In **SCD Type 3**, the dimension maintains one row per business key and adds ded
 
 * **Gold Standard Example:** **Sales Representative Territory Realignment**.
   Sales Rep Bob is transferred from `Midwest` to `Great Lakes`. Executive leadership wants to compare Bob's Q3 performance under his **current territory** against his performance under his **previous territory** side-by-side.
+
+The current value moves to the previous column, then the new value takes its place:
+
+![Type 3: Midwest moves to the previous column and Plains is lost](resources/scd-type3-shift.png)
 
 ### Target Schema (Delta Lake SQL)
 ```sql
@@ -366,6 +397,10 @@ erDiagram
     }
 ```
 
+Each loan is turned into bands, and stores only the key of the matching profile:
+
+![Type 4: from loan to bands to profile](resources/scd-type4-mini-dimension.png)
+
 ### Target Schemas (Delta Lake SQL)
 ```sql
 -- Base stable customer dimension
@@ -405,6 +440,10 @@ In standard Type 4, querying a customer's **current** profile requires joining t
   **SCD Type 5** ($4 + 1 = 5$) embeds a **Type 1 foreign key** directly inside the base customer table: `current_profile_sk`.
   - Facts capture `profile_sk` valid at loan origination (historical audit).
   - Direct BI queries on `dim_customer_type5` join `current_profile_sk` to `dim_credit_profile` for instantaneous slicing without scanning billions of fact rows.
+
+The loans keep the profile from their own date. Only the pointer on the customer moves:
+
+![Type 5: the loans point to the profile on the loan date, the customer to the profile today](resources/scd-type5-two-paths.png)
 
 ### Target Schema (Delta Lake SQL)
 ```sql
@@ -459,6 +498,10 @@ GROUP BY p.risk_tier;
   **The Superpower:** Executives can run:
   - *"Show commissions by territory at the time of sale"* (`GROUP BY historical_district`)
   - *"Restate all 5-year sales under our new 2026 territory boundaries"* (`GROUP BY current_district`) in the exact same table without complex joins.
+
+Three district columns, one job each:
+
+![Type 6: a closed row, a new row, and current_district overwritten on every row](resources/scd-type6-hybrid.png)
 
 ### Target Schema (Delta Lake SQL)
 ```sql
@@ -553,6 +596,10 @@ flowchart TD
     F -- "Point-in-Time Tax Audit" --> D2
     F -- "Instant Current-State Rollup" --> D1
 ```
+
+The same three orders answer both questions:
+
+![Type 7: one key to all versions for the tax audit, one key to the current view for the dashboard](resources/scd-type7-two-keys.png)
 
 ### Target Schemas & View
 ```sql
