@@ -1,0 +1,31 @@
+.link {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.graph :global(g.node[data-scd]) {
+  cursor: pointer;
+  outline: none;
+}
+
+.graph :global(g.node[data-scd] > rect:first-child) {
+  stroke: var(--ifm-color-primary) !important;
+  stroke-width: 1.5px !important;
+}
+
+.graph :global(g.node[data-scd]:hover > rect:first-child),
+.graph :global(g.node[data-scd]:focus-visible > rect:first-child),
+.graph :global(g.node[data-scd='active'] > rect:first-child) {
+  stroke-width: 4px !important;
+}
+
+div.tables table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.82rem;
+}
+
+div.tables :is(th, td) {
+  padding: 0.45rem 0.6rem;
+}
